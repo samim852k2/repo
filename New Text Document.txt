@@ -1,0 +1,72 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+class GaussElimination {
+private:
+    int n;
+    vector<vector<double>> a;
+
+public:
+    // Constructor: takes size and then user inputs matrix
+    GaussElimination(int size) {
+        n = size;
+        a.resize(n, vector<double>(n+1, 0));
+
+        cout << "Enter augmented matrix (each row " << n+1 << " numbers, including RHS):\n";
+        for(int i=0; i<n; i++)
+            for(int j=0; j<=n; j++)
+                cin >> a[i][j];
+    }
+
+    void solve() {
+        for(int i=0; i<n; i++) {
+            // Swap row if pivot = 0
+            if(a[i][i] == 0) {
+                bool swapped = false;
+                for(int r=i+1; r<n; r++) {
+                    if(a[r][i] != 0) {
+                        swap(a[i], a[r]);
+                        swapped = true;
+                        break;
+                    }
+                }
+                if(!swapped) {
+                    cout << "Mathematical Error: Zero pivot!\n";
+                    return;
+                }
+            }
+
+            for(int j=i+1; j<n; j++) {
+                double ratio = a[j][i] / a[i][i];
+                for(int k=0; k<=n; k++)
+                    a[j][k] -= ratio * a[i][k];
+            }
+        }
+
+        // Back Substitution
+        vector<double> x(n);
+        x[n-1] = a[n-1][n] / a[n-1][n-1];
+
+        for(int i=n-2; i>=0; i--) {
+            double sum = 0;
+            for(int j=i+1; j<n; j++)
+                sum += a[i][j]*x[j];
+            x[i] = (a[i][n] - sum)/a[i][i];
+        }
+
+        cout << "\nSolution:\n";
+        for(int i=0; i<n; i++)
+            cout << "x" << i+1 << " = " << x[i] << endl;
+    }
+};
+
+int main() {
+    int n;
+    cout << "Enter number of equations: ";
+    cin >> n;
+
+    GaussElimination solver(n);
+    solver.solve();
+    return 0;
+}
